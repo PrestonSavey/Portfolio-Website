@@ -184,10 +184,12 @@ function HowIBuiltIt() {
                 </span>
                 <h4>{c.title}</h4>
                 <code className="how-code">{c.code}</code>
-                <p className="how-label">The problem</p>
-                <p>{c.problem}</p>
-                <p className="how-label">What I did</p>
-                <p>{c.choice}</p>
+                {c.sections.map((sec) => (
+                  <div key={sec.label}>
+                    <p className="how-label">{sec.label}</p>
+                    <p>{sec.text}</p>
+                  </div>
+                ))}
               </TiltCard>
             </Reveal>
           </li>
