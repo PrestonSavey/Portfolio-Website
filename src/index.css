@@ -742,7 +742,7 @@ kbd {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.45fr 1fr 1fr;
   gap: 20px;
 }
 .how-cards > li {

@@ -82,26 +82,50 @@ export const howIBuiltIt = {
     'The games are the content. The interesting part is the platform underneath: a server-authoritative state machine where adding a game means implementing four members.',
   cards: [
     {
+      title: 'The architecture and tech stack',
+      code: 'React + TypeScript ⇄ SignalR ⇄ .NET 10',
+      sections: [
+        {
+          label: 'Front end',
+          text: 'React 18 and TypeScript, built with Vite. A CSS design-token system keeps the UI consistent across four very different games, and the client talks to the server over SignalR (WebSockets).',
+        },
+        {
+          label: 'Back end',
+          text: '.NET 10 in three layers: a Domain project with the game rules and zero dependencies, an Application layer for lobbies, sessions and timers, and a minimal ASP.NET Core API with a SignalR hub.',
+        },
+        {
+          label: 'Hosting plan',
+          text: "The React client will go on Azure Static Web Apps and the API on Azure Container Apps, both defined in Bicep. A host opens a lobby, friends join with a four-letter code, and the server pushes each phone its own view in real time. Sessions live in memory, which is plenty for a party, and I left a clean seam where Redis and a SignalR backplane would go to scale out.",
+        },
+      ],
+    },
+    {
       title: 'Every game is a pure function',
       code: 'Step(state, event) → (state, effects)',
-      problem:
-        'Real-time games are painful to test, and every new game risks rewriting the lobby, timers and reconnection.',
-      choice:
-        'I wrote each game as a pure reducer with no clock, sockets or database. The lobby, reconnection and scoreboard are written once, and a full game runs inside a unit test in microseconds. 80+ tests pin down the rules.',
+      sections: [
+        {
+          label: 'The problem',
+          text: 'Real-time games are painful to test, and every new game risks rewriting the lobby, timers and reconnection.',
+        },
+        {
+          label: 'What I did',
+          text: 'I wrote each game as a pure reducer with no clock, sockets or database. The lobby, reconnection and scoreboard are written once, and a full game runs inside a unit test in microseconds. 80+ tests pin down the rules.',
+        },
+      ],
     },
     {
-      title: 'Time is an event, not a clock read',
-      code: 'ScheduleTimer("turn", 10s) → TimerFired',
-      problem: 'Last Word eliminates you after 10 seconds, and I did not want tests that wait 10 seconds.',
-      choice:
-        'A game cannot start a timer. It returns an effect asking to be woken, and the server owns the real clock. Time reaches the game as an event, so I can test a timeout instantly and deterministically.',
-    },
-    {
-      title: 'Players only see what they should',
-      code: 'Project(state, viewer) → PlayerView',
-      problem: 'In Spectrum, only the clue giver may know the secret target. Hiding it in the UI is not enough.',
-      choice:
-        'Clients never receive game state. Each player gets a projection built on the server, so the clue giver\'s view contains the target and nobody else\'s does. There is nothing to find in dev tools.',
+      title: 'Phones drop, so seats survive',
+      code: 'Join(code, name) → signed rejoin token',
+      sections: [
+        {
+          label: 'The problem',
+          text: 'Phones lock, Wi-Fi drops and people close the tab mid-round, and nobody should be able to take over someone else\'s seat.',
+        },
+        {
+          label: 'What I did',
+          text: 'Each player gets an HMAC-signed rejoin token, so a dropped phone can reclaim its seat. There is a two-minute disconnect grace period and host transfer if the host leaves. The same server logic also runs local pass-the-device mode, where one phone plays every seat.',
+        },
+      ],
     },
   ],
 }
