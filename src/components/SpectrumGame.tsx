@@ -9,7 +9,11 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 
 type Round = { left: string; right: string; clue: string; target: number }
 
+// The first round every visitor sees. It stays in the pool afterwards too.
+const INTRO_ROUND = 0
+
 const ROUNDS: Round[] = [
+  { left: 'Bad idea', right: 'Good idea', clue: 'Hiring Preston', target: 100 },
   { left: 'Cold', right: 'Hot', clue: 'Fresh coffee', target: 80 },
   { left: 'Useless', right: 'Essential', clue: 'Semicolons in JavaScript', target: 38 },
   { left: 'Underrated', right: 'Overrated', clue: 'Pineapple on pizza', target: 62 },
@@ -75,7 +79,15 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-const init = (): State => ({ order: shuffle(ROUNDS.length), round: 0, guess: 50, phase: 'guessing', total: 0, played: 0 })
+// Start on the intro round, then continue through the rest in random order.
+const init = (): State => ({
+  order: [INTRO_ROUND, ...shuffle(ROUNDS.length).filter((i) => i !== INTRO_ROUND)],
+  round: 0,
+  guess: 50,
+  phase: 'guessing',
+  total: 0,
+  played: 0,
+})
 
 const VERDICT = ['Way off!', '', 'Close!', 'Nice read!', 'Bullseye!']
 
