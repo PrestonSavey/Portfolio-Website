@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { about, education, experience, profile, projects, skills, stats } from './data'
+import { about, education, experience, howIBuiltIt, profile, projects, skills, stats } from './data'
 import type { Project } from './data'
 import { Nav } from './components/Nav'
 import { ScrambleText } from './components/ScrambleText'
@@ -167,6 +167,36 @@ function ProjectLinks({ p }: { p: Project }) {
   )
 }
 
+function HowIBuiltIt() {
+  return (
+    <div className="how">
+      <Reveal>
+        <h3 className="how-title">{howIBuiltIt.title}</h3>
+        <p className="how-intro">{howIBuiltIt.intro}</p>
+      </Reveal>
+      <ol className="how-cards">
+        {howIBuiltIt.cards.map((c, i) => (
+          <li key={c.title}>
+            <Reveal delay={i * 100}>
+              <TiltCard className="how-card">
+                <span className="how-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h4>{c.title}</h4>
+                <code className="how-code">{c.code}</code>
+                <p className="how-label">The problem</p>
+                <p>{c.problem}</p>
+                <p className="how-label">What I did</p>
+                <p>{c.choice}</p>
+              </TiltCard>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function Projects() {
   const featured = projects.filter((p) => p.featured)
   const rest = projects.filter((p) => !p.featured)
@@ -200,6 +230,7 @@ function Projects() {
           </article>
         </Reveal>
       ))}
+      <HowIBuiltIt />
       <div className="project-grid">
         {rest.map((p, i) => (
           <Reveal key={p.name} delay={i * 100}>

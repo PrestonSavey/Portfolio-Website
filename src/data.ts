@@ -75,6 +75,37 @@ export type Project = {
   year: string
 }
 
+// "How I built it" cards for the featured project. Keep these in first person.
+export const howIBuiltIt = {
+  title: 'How I built Game Night',
+  intro:
+    'The games are the content. The interesting part is the platform underneath: a server-authoritative state machine where adding a game means implementing four members.',
+  cards: [
+    {
+      title: 'Every game is a pure function',
+      code: 'Step(state, event) → (state, effects)',
+      problem:
+        'Real-time games are painful to test, and every new game risks rewriting the lobby, timers and reconnection.',
+      choice:
+        'I wrote each game as a pure reducer with no clock, sockets or database. The lobby, reconnection and scoreboard are written once, and a full game runs inside a unit test in microseconds. 80+ tests pin down the rules.',
+    },
+    {
+      title: 'Time is an event, not a clock read',
+      code: 'ScheduleTimer("turn", 10s) → TimerFired',
+      problem: 'Last Word eliminates you after 10 seconds, and I did not want tests that wait 10 seconds.',
+      choice:
+        'A game cannot start a timer. It returns an effect asking to be woken, and the server owns the real clock. Time reaches the game as an event, so I can test a timeout instantly and deterministically.',
+    },
+    {
+      title: 'Players only see what they should',
+      code: 'Project(state, viewer) → PlayerView',
+      problem: 'In Spectrum, only the clue giver may know the secret target. Hiding it in the UI is not enough.',
+      choice:
+        'Clients never receive game state. Each player gets a projection built on the server, so the clue giver\'s view contains the target and nobody else\'s does. There is nothing to find in dev tools.',
+    },
+  ],
+}
+
 export const projects: Project[] = [
   {
     name: 'Game Night',
