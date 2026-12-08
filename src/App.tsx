@@ -69,25 +69,7 @@ function Hero() {
   )
 }
 
-/* ---------- Skill filter ---------- */
-
-type FilterProps = { activeSkill: string | null; onToggle: (s: string) => void }
-
-function FilterBanner({ activeSkill, onToggle, count }: FilterProps & { count: number }) {
-  if (!activeSkill) return null
-  return (
-    <div className="filter-banner" role="status">
-      <span>
-        Highlighting <strong>{count}</strong> {count === 1 ? 'place' : 'places'} I used <strong>{activeSkill}</strong>
-      </span>
-      <button className="link-button" onClick={() => onToggle(activeSkill)}>
-        Clear ✕
-      </button>
-    </div>
-  )
-}
-
-function About({ activeSkill, onToggle }: FilterProps) {
+function About() {
   return (
     <Section id="about" title="About">
       <div className="about">
@@ -100,22 +82,16 @@ function About({ activeSkill, onToggle }: FilterProps) {
         </Reveal>
         <Reveal delay={120}>
           <aside className="about-side">
-            <p className="hint">Tap a skill to highlight where I've used it ↓</p>
             {skills.map((s) => (
               <div key={s.group} className="skill-group">
                 <h3>{s.group}</h3>
-                <div className="tags">
+                <ul className="tags">
                   {s.items.map((i) => (
-                    <button
-                      key={i}
-                      className={`tag tag-button ${activeSkill === i ? 'is-active' : ''}`}
-                      aria-pressed={activeSkill === i}
-                      onClick={() => onToggle(i)}
-                    >
+                    <li key={i} className="tag">
                       {i}
-                    </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             ))}
             <div className="skill-group">
@@ -133,11 +109,11 @@ function About({ activeSkill, onToggle }: FilterProps) {
   )
 }
 
-function TagList({ items, activeSkill }: { items: string[]; activeSkill: string | null }) {
+function TagList({ items }: { items: string[] }) {
   return (
     <ul className="tags">
       {items.map((t) => (
-        <li key={t} className={`tag ${activeSkill === t ? 'is-match' : ''}`}>
+        <li key={t} className="tag">
           {t}
         </li>
       ))}
@@ -145,15 +121,13 @@ function TagList({ items, activeSkill }: { items: string[]; activeSkill: string 
   )
 }
 
-function Experience({ activeSkill, onToggle, matchCount }: FilterProps & { matchCount: number }) {
+function Experience() {
   return (
     <Section id="experience" title="Experience">
-      <FilterBanner activeSkill={activeSkill} onToggle={onToggle} count={matchCount} />
       <ol className="timeline">
         {experience.map((job, i) => {
-          const dimmed = !!activeSkill && !job.skills.includes(activeSkill)
           return (
-            <li key={job.title} className={`job ${dimmed ? 'is-dimmed' : ''}`}>
+            <li key={job.title} className="job">
               <Reveal delay={i * 80}>
                 <div className="job-head">
                   <h3>
@@ -166,7 +140,6 @@ function Experience({ activeSkill, onToggle, matchCount }: FilterProps & { match
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
-                <TagList items={job.skills} activeSkill={activeSkill} />
               </Reveal>
             </li>
           )
@@ -194,16 +167,15 @@ function ProjectLinks({ p }: { p: Project }) {
   )
 }
 
-function Projects({ activeSkill }: { activeSkill: string | null }) {
+function Projects() {
   const featured = projects.filter((p) => p.featured)
   const rest = projects.filter((p) => !p.featured)
-  const isDimmed = (p: Project) => !!activeSkill && !p.stack.includes(activeSkill)
 
   return (
     <Section id="projects" title="Projects">
       {featured.map((p) => (
         <Reveal key={p.name}>
-          <article className={`project-featured ${isDimmed(p) ? 'is-dimmed' : ''}`}>
+          <article className="project-featured">
             <div className="project-featured-body">
               <p className="eyebrow">Featured · {p.year}</p>
               <h3>{p.name}</h3>
@@ -219,7 +191,7 @@ function Projects({ activeSkill }: { activeSkill: string | null }) {
                   )
                 })}
               </ul>
-              <TagList items={p.stack} activeSkill={activeSkill} />
+              <TagList items={p.stack} />
               <ProjectLinks p={p} />
             </div>
             <div className="project-featured-demo" id="spectrum">
@@ -231,7 +203,7 @@ function Projects({ activeSkill }: { activeSkill: string | null }) {
       <div className="project-grid">
         {rest.map((p, i) => (
           <Reveal key={p.name} delay={i * 100}>
-            <TiltCard className="project-card" dimmed={isDimmed(p)}>
+            <TiltCard className="project-card">
               <div className="project-card-head">
                 <h3>{p.name}</h3>
                 <span className="muted">{p.year}</span>
@@ -242,7 +214,7 @@ function Projects({ activeSkill }: { activeSkill: string | null }) {
                   {d}
                 </p>
               ))}
-              <TagList items={p.stack} activeSkill={activeSkill} />
+              <TagList items={p.stack} />
               <ProjectLinks p={p} />
             </TiltCard>
           </Reveal>
@@ -285,20 +257,9 @@ function Contact() {
 
 function Page() {
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [activeSkill, setActiveSkill] = useState<string | null>(null)
   const { setPref } = useTheme()
   const toast = useToast()
   const copyEmail = useCopyEmail()
-
-  const toggleSkill = useCallback((s: string) => setActiveSkill((cur) => (cur === s ? null : s)), [])
-
-  const matchCount = useMemo(() => {
-    if (!activeSkill) return 0
-    return (
-      experience.filter((j) => j.skills.includes(activeSkill)).length +
-      projects.filter((p) => p.stack.includes(activeSkill)).length
-    )
-  }, [activeSkill])
 
   // Global Ctrl/⌘+K shortcut.
   useEffect(() => {
@@ -315,10 +276,6 @@ function Page() {
   const commands = useMemo<Command[]>(() => {
     const goTo = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     const open = (url: string) => () => window.open(url, '_blank', 'noopener')
-    // Only offer filters for skills that actually appear somewhere.
-    const used = new Set([...experience.flatMap((j) => j.skills), ...projects.flatMap((p) => p.stack)])
-    const filterable = skills.flatMap((g) => g.items).filter((s) => used.has(s))
-
     return [
       { id: 'go-about', group: 'Navigate', label: 'About', hint: 'Section', run: goTo('about') },
       { id: 'go-exp', group: 'Navigate', label: 'Experience', hint: 'Section', keywords: 'work jobs medpace', run: goTo('experience') },
@@ -332,16 +289,6 @@ function Page() {
       { id: 'theme-light', group: 'Theme', label: 'Light theme', run: () => { setPref('light'); toast('Light theme on') } },
       { id: 'theme-dark', group: 'Theme', label: 'Dark theme', run: () => { setPref('dark'); toast('Dark theme on') } },
       { id: 'theme-system', group: 'Theme', label: 'Match system theme', keywords: 'auto', run: () => { setPref('system'); toast('Following system theme') } },
-      ...filterable.map((s) => ({
-        id: `filter-${s}`,
-        group: 'Highlight a skill',
-        label: `Where I've used ${s}`,
-        keywords: 'filter skill',
-        run: () => {
-          setActiveSkill(s)
-          document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' })
-        },
-      })),
     ]
   }, [copyEmail, setPref, toast])
 
@@ -351,9 +298,9 @@ function Page() {
       <Nav onOpenPalette={() => setPaletteOpen(true)} />
       <main>
         <Hero />
-        <About activeSkill={activeSkill} onToggle={toggleSkill} />
-        <Experience activeSkill={activeSkill} onToggle={toggleSkill} matchCount={matchCount} />
-        <Projects activeSkill={activeSkill} />
+        <About />
+        <Experience />
+        <Projects />
         <Contact />
       </main>
       <footer className="footer">

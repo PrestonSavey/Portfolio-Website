@@ -10,12 +10,10 @@ import type { ReactNode, PointerEvent } from 'react'
 export function TiltCard({
   children,
   className = '',
-  dimmed = false,
   maxTilt = 6,
 }: {
   children: ReactNode
   className?: string
-  dimmed?: boolean
   maxTilt?: number
 }) {
   const ref = useRef<HTMLElement>(null)
@@ -42,7 +40,7 @@ export function TiltCard({
   return (
     <article
       ref={ref}
-      className={`tilt ${className} ${dimmed ? 'is-dimmed' : ''}`}
+      className={`tilt ${className}`}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >

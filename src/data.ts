@@ -27,8 +27,6 @@ export type Job = {
   location: string
   dates: string
   bullets: string[]
-  // Used by the skill filter — only list tech this role actually used.
-  skills: string[]
 }
 
 export const experience: Job[] = [
@@ -42,7 +40,6 @@ export const experience: Job[] = [
       'Built patient-enrollment data visualization tools with AG Grid, AG Charts and billboard.js, saving the company millions of dollars in expenses.',
       'Partnered with business stakeholders to find workflow inefficiencies and ship software that streamlined clinical trial operations.',
     ],
-    skills: ['AG Grid', 'AG Charts'],
   },
   {
     title: 'Full Stack Software Engineer I',
@@ -54,7 +51,6 @@ export const experience: Job[] = [
       'Represented frontend initiatives in IT architecture discussions.',
       'Implemented Azure cloud infrastructure to support scalable application delivery.',
     ],
-    skills: ['Azure'],
   },
   {
     title: 'Full Stack Software Engineer Intern',
@@ -65,7 +61,6 @@ export const experience: Job[] = [
       'Developed Angular frontends and C# APIs for a cross-platform clinical trial app (web, iOS, Android) used in Pfizer COVID-19 vaccine studies, enabling remote patient participation and data collection.',
       'Built a Patient Engagement project to raise trial participation, including automatic Uber ride scheduling and participant progress tracking.',
     ],
-    skills: ['Angular', 'C#', 'REST APIs'],
   },
 ]
 
